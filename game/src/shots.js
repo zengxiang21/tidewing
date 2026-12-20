@@ -25,6 +25,11 @@ function place(aircraft, x, y, z, yaw, pitch, roll, speed, throttle) {
   plane.gLoad = 1.4;
 }
 
+/** Let the camera ease into place over a second of the same steps the game runs. */
+function settle(camera, aircraft, terrain) {
+  for (let i = 0; i < 90; i += 1) camera.update(aircraft, STEP, terrain);
+}
+
 /** Line the aircraft up 150 m short of a ring, on its heading, a touch below its centre. */
 function lineUpOnRing(aircraft, world, index) {
   const ring = world.state.rings[index];
@@ -35,7 +40,7 @@ function lineUpOnRing(aircraft, world, index) {
     ring.y - 7,
     ring.z - Math.cos(ring.heading) * back,
     ring.heading,
-    0.04,
+    0.05,
     0.12,
     58,
     0.72,
@@ -83,7 +88,7 @@ export function stageShot(name, { aircraft, world, camera, terrain }) {
     world.state.briefing = '';
     world.state.message = '';
     if (name === 'cockpit') camera.setMode(CAMERA_COCKPIT);    camera.snap(aircraft);
-    camera.update(aircraft, STEP, terrain);
+    settle(camera, aircraft, terrain);
     return 'play';
   }
 
@@ -116,7 +121,7 @@ export function stageShot(name, { aircraft, world, camera, terrain }) {
     world.state.message = 'CLEARED TO LAND - WATCH YOUR SINK RATE';
     world.state.messageUntil = 999;
     camera.snap(aircraft);
-    camera.update(aircraft, STEP, terrain);
+    settle(camera, aircraft, terrain);
     return 'play';
   }
 
@@ -137,7 +142,7 @@ export function stageShot(name, { aircraft, world, camera, terrain }) {
     world.state.message = 'COURSE CLEAR - DROP THE CRATE ON THE BEACON';
     world.state.messageUntil = 999;
     camera.snap(aircraft);
-    camera.update(aircraft, STEP, terrain);
+    settle(camera, aircraft, terrain);
     return 'play';
   }
 
@@ -156,9 +161,12 @@ export function stageShot(name, { aircraft, world, camera, terrain }) {
   plane.onGround = true;
   plane.airborne = false;
   camera.snap(aircraft);
-  camera.update(aircraft, STEP, terrain);
+  settle(camera, aircraft, terrain);
   return 'title';
 }
+
+
+
 
 
 

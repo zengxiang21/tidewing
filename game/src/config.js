@@ -67,7 +67,7 @@ export const SCENE = {
 
 /** The camera: a chase view behind the aircraft, or the cockpit. */
 export const CAMERA = {
-  chaseBack: 16,
+  chaseBack: 15,
   chaseUp: 4.4,
   chasePitch: 0.15,
   chaseLag: 9,
@@ -120,6 +120,7 @@ export const FONT = {
 
 /** Where the best score is kept between visits (this browser only). */
 export const BEST_KEY = 'tidewing.best';
+
 
 
 
