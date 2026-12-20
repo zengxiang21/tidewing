@@ -1,0 +1,5 @@
+# What the game's own runs leave behind, not part of the entry.
+out/
+test-shots/
+node_modules/
+*.log

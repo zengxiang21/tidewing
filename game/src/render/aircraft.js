@@ -325,5 +325,6 @@ export function drawCrash(context, camera, position, age) {
   }
 }
 
-export { PALETTE };
+
+
 

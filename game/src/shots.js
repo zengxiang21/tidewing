@@ -82,8 +82,7 @@ export function stageShot(name, { aircraft, world, camera, terrain }) {
     world.state.fuel = 68;
     world.state.briefing = '';
     world.state.message = '';
-    if (name === 'cockpit') camera.setMode(CAMERA_COCKPIT);
-    camera.snap(aircraft);
+    if (name === 'cockpit') camera.setMode(CAMERA_COCKPIT);    camera.snap(aircraft);
     camera.update(aircraft, STEP, terrain);
     return 'play';
   }
@@ -92,14 +91,15 @@ export function stageShot(name, { aircraft, world, camera, terrain }) {
     world.buildCourse(aircraft);
     const runway = world.runway;
     const along = { x: Math.sin(runway.heading), z: Math.cos(runway.heading) };
+    // On final over the water, coming back at the strip from the sea, the hills behind it.
     place(
       aircraft,
-      runway.x - along.x * 460,
-      62,
-      runway.z - along.z * 460,
-      runway.heading,
-      -0.09,
-      -0.1,
+      runway.x + along.x * 470,
+      60,
+      runway.z + along.z * 470,
+      runway.heading + Math.PI,
+      -0.08,
+      -0.08,
       36,
       0.3,
     );
@@ -114,6 +114,27 @@ export function stageShot(name, { aircraft, world, camera, terrain }) {
     world.state.crates = 1;
     world.state.briefing = '';
     world.state.message = 'CLEARED TO LAND - WATCH YOUR SINK RATE';
+    world.state.messageUntil = 999;
+    camera.snap(aircraft);
+    camera.update(aircraft, STEP, terrain);
+    return 'play';
+  }
+
+  if (name === 'drop') {
+    world.buildCourse(aircraft);
+    const beacon = world.state.beacon;
+    for (const ring of world.state.rings) ring.passed = true;
+    world.state.nextRing = world.state.rings.length;
+    world.state.ringsPassed = world.state.rings.length;
+    world.state.phase = PHASE_DROP;
+    world.state.score = 640;
+    world.state.time = 132;
+    world.state.sortieTime = 132;
+    world.state.fuel = 57;
+    const heading = Math.atan2(120, 120);
+    place(aircraft, beacon.x - 120, beacon.y + 52, beacon.z - 120, heading, -0.16, 0.15, 44, 0.45);
+    world.state.briefing = '';
+    world.state.message = 'COURSE CLEAR - DROP THE CRATE ON THE BEACON';
     world.state.messageUntil = 999;
     camera.snap(aircraft);
     camera.update(aircraft, STEP, terrain);
@@ -139,5 +160,5 @@ export function stageShot(name, { aircraft, world, camera, terrain }) {
   return 'title';
 }
 
-export { PHASE_DROP };
+
 

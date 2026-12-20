@@ -85,7 +85,8 @@ export function createTerrain(seed = 1) {
   const HEIGHT_BANDS = [0, 1, 3, 6, 12, 24, 45, 75, 110, 160, 220, 280];
   const LIGHT_BANDS = 6;
   const ramp = [
-    [200, 225, 220], // wet sand and foam
+    [104, 176, 182], // shallow water over the shelf
+    [214, 226, 214], // foam and wet sand
     [232, 214, 168], // beach
     [190, 195, 130], // dune grass
     [132, 158, 84], // meadow

@@ -70,8 +70,8 @@ function verticalTape(context, x, top, height, value, options) {
   context.lineWidth = 1.5;
   context.stroke();
   label(context, format(value), x + 37, mid, PALETTE.ink, FONT.box, 'center');
-  label(context, name, x + 37, top - 12, PALETTE.inkDim, FONT.label, 'center');
-  label(context, unit, x + 37, top + height + 12, PALETTE.inkDim, FONT.label, 'center');
+  label(context, name, x + 37, top - 20, PALETTE.inkDim, FONT.label, 'center');
+  label(context, unit, x + 37, top + height + 20, PALETTE.inkDim, FONT.label, 'center');
 }
 
 /** The compass ribbon across the top, with the cardinal names and a caret on the heading. */
@@ -338,12 +338,28 @@ function missionPanel(context, world, aircraft) {
   context.restore();
   label(context, `SORTIE ${state.sortie + 1}`, x + 260, y + 20, PALETTE.inkDim, FONT.label, 'right');
   label(context, `CRATES ${state.crates}`, x + 260, y + 44, PALETTE.inkDim, FONT.label, 'right');
+  if (state.phase === PHASE_RETURN) {
+    // The landing gate, in the numbers that decide it: sink rate and speed on the numbers.
+    const sink = Math.abs(aircraft.state.verticalSpeed);
+    const speed = metresToKnots(aircraft.state.speed);
+    const good = sink < 3.2 && speed < 66;
+    label(
+      context,
+      good ? 'ON THE NUMBERS - LAND HER' : `SINK ${sink.toFixed(1)} MAX 3.2  SPEED ${Math.round(speed)} MAX 66`,
+      x + 14,
+      y + 68,
+      good ? PALETTE.green : PALETTE.red,
+      FONT.label,
+    );
+  } else {
+    label(context, `FUEL ${Math.round(state.fuel)}%`, x + 150, y + 68, state.fuel < 25 ? PALETTE.red : PALETTE.inkDim, FONT.label, 'right');
+  }
   label(context, `HULL ${Math.round(aircraft.state.stress)}%`, x + 316, y + 68, aircraft.state.stress > 60 ? PALETTE.red : PALETTE.inkDim, FONT.label, 'right');
-  label(context, `FUEL ${Math.round(state.fuel)}%`, x + 150, y + 68, state.fuel < 25 ? PALETTE.red : PALETTE.inkDim, FONT.label, 'right');
 }
 
 function messages(context, world, time) {
   const state = world.state;
+  if (state.crashed) return;
   if (state.briefing && time < state.briefingUntil) {
     const width = Math.min(880, state.briefing.length * 8.4 + 40);
     panel(context, W / 2 - width / 2, 96, width, 44, 8);
@@ -434,17 +450,17 @@ export function createHud() {
     label(context, 'TIDEWING', W / 2, 112, PALETTE.ink, FONT.title, 'center');
     label(context, 'coastal courier', W / 2, 154, PALETTE.sand, FONT.subtitle, 'center');
     label(context, 'Fly the markers, drop the crate, bring her home.', W / 2, 196, PALETTE.sand, FONT.subtitle, 'center');
-    panel(context, W / 2 - 300, 402, 600, 174, 14);
+    panel(context, W / 2 - 300, 432, 600, 174, 14);
     const lines = [
       'W / S   pitch        A / D   roll        Q / E   rudder',
       'Shift / Ctrl   throttle        Wheel   throttle',
       'Space   drop the crate        C   cockpit view        P   pause',
       'Hold the right mouse button to steer with the mouse.',
     ];
-    lines.forEach((line, index) => label(context, line, W / 2, 436 + index * 30, PALETTE.inkDim, FONT.hud, 'center'));
-    label(context, best > 0 ? `BEST ${best}` : '', W / 2, 556, PALETTE.inkDim, FONT.hud, 'center');
+    lines.forEach((line, index) => label(context, line, W / 2, 466 + index * 30, PALETTE.inkDim, FONT.hud, 'center'));
+    label(context, best > 0 ? `BEST ${best}` : '', W / 2, 586, PALETTE.inkDim, FONT.hud, 'center');
     const flash = Math.floor(performance.now() / 500) % 2 === 0;
-    label(context, 'PRESS SPACE TO FLY', W / 2, 632, flash ? PALETTE.amber : 'rgba(255,196,107,0.35)', FONT.prompt, 'center');
+    label(context, 'PRESS SPACE TO FLY', W / 2, 662, flash ? PALETTE.amber : 'rgba(255,196,107,0.35)', FONT.prompt, 'center');
   }
 
   function drawPaused(context) {
@@ -479,4 +495,6 @@ export function createHud() {
 
   return { draw, drawTitle, drawPaused, drawSortieEnd, drawCrash };
 }
+
+
 

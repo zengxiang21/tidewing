@@ -78,13 +78,14 @@ function connect(url) {
 
 try {
   await version();
-  // Open the page as a new tab, so the session is attached to it from the start.
-  const page = await (await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(url)}`, { method: 'PUT' })).json();
+  const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+  const page = targets.find((target) => target.type === 'page');
   const client = await connect(page.webSocketDebuggerUrl);
   const problems = [];
   await client.send('Runtime.enable');
   await client.send('Page.enable');
   await client.send('Log.enable');
+  await client.send('Page.navigate', { url });
 
   // The tab is still loading when it opens: wait for its page, retrying while its context is replaced.
   async function evaluate(expression, options = {}) {
@@ -99,6 +100,7 @@ try {
     return null;
   }
   while ((await evaluate('document.readyState')).result?.value !== 'complete') await sleep(100);
+  await sleep(300);
   // The view is the game's own 1280x720 logical area: the window's chrome does not decide it.
   await client.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
 

@@ -2,7 +2,7 @@
 // fuel, score and which phase of a sortie you are in. It owns the rules of the mission and the
 // state the HUD reads; the flight model stays in physics.js and the drawing in render/.
 
-import { FUEL, PLANE, TERRAIN, VIEW } from './config.js';
+import { FUEL, PLANE, TERRAIN } from './config.js';
 import { clamp } from './geo.js';
 import { sortieFor } from './missions.js';
 import { createRandom } from './random.js';
@@ -130,7 +130,7 @@ export function createWorld(terrain, seed = 1) {
         x,
         y: altitude,
         z,
-        radius: 17,
+        radius: sortie.ringRadius,
         side: { x: Math.cos(heading), z: -Math.sin(heading) },
         heading,
         passed: false,
@@ -139,8 +139,23 @@ export function createWorld(terrain, seed = 1) {
     state.rings = rings;
     state.nextRing = 0;
     const last = rings[rings.length - 1] ?? { x, z, heading };
-    const bx = clamp(last.x + Math.sin(last.heading) * 330, -3400, 3400);
-    const bz = clamp(last.z + Math.cos(last.heading) * 330, -3400, 3400);
+    let bx = clamp(last.x + Math.sin(last.heading) * 330, -3400, 3400);
+    let bz = clamp(last.z + Math.cos(last.heading) * 330, -3400, 3400);
+    // The beacon stands on land: the nearest dry ground within reach, if it landed on water.
+    if (terrain.heightAt(bx, bz) < 4) {
+      search: for (let reach = 100; reach <= 3000; reach += 100) {
+        for (let k = 0; k < 12; k += 1) {
+          const angle = (k / 12) * Math.PI * 2;
+          const px = clamp(bx + Math.cos(angle) * reach, -3400, 3400);
+          const pz = clamp(bz + Math.sin(angle) * reach, -3400, 3400);
+          if (terrain.heightAt(px, pz) >= 4) {
+            bx = px;
+            bz = pz;
+            break search;
+          }
+        }
+      }
+    }
     state.beacon.active = true;
     state.beacon.x = bx;
     state.beacon.z = bz;
@@ -279,6 +294,8 @@ export function createWorld(terrain, seed = 1) {
     buildCourse,
     overRunway,
     say,
-    view: VIEW,
   };
 }
+
+
+

@@ -74,14 +74,18 @@ export function createScene(canvas) {
     const projected = camera.project(point);
     if (projected === null) return;
     const { x, y } = projected;
-    const glow = context.createRadialGradient(x, y, 0, x, y, 340);
-    glow.addColorStop(0, 'rgba(255,232,184,0.95)');
-    glow.addColorStop(0.18, 'rgba(255,214,150,0.55)');
-    glow.addColorStop(0.5, 'rgba(255,190,120,0.18)');
+    const glow = context.createRadialGradient(x, y, 0, x, y, 380);
+    glow.addColorStop(0, 'rgba(255,244,214,0.98)');
+    glow.addColorStop(0.12, 'rgba(255,226,166,0.72)');
+    glow.addColorStop(0.4, 'rgba(255,198,126,0.24)');
     glow.addColorStop(1, 'rgba(255,190,120,0)');
     context.fillStyle = glow;
-    context.fillRect(x - 340, y - 340, 680, 680);
-    context.fillStyle = PALETTE.sun;
+    context.fillRect(x - 380, y - 380, 760, 760);
+    const disc = context.createRadialGradient(x, y, 0, x, y, 34);
+    disc.addColorStop(0, '#fffdf4');
+    disc.addColorStop(0.6, PALETTE.sun);
+    disc.addColorStop(1, 'rgba(255,214,150,0.6)');
+    context.fillStyle = disc;
     context.beginPath();
     context.arc(x, y, 34, 0, Math.PI * 2);
     context.fill();
@@ -332,6 +336,13 @@ export function createScene(canvas) {
       context.fillStyle = index === 4 ? roofColor : color;
       tracePolygon(polygon);
       context.fill();
+      // Each face takes its own slice of light, so a box reads as a building and not a slab.
+      const shade = [0.22, 0.06, 0.3, 0.14, 0][index];
+      if (shade > 0) {
+        context.fillStyle = `rgba(12,16,20,${shade})`;
+        tracePolygon(polygon);
+        context.fill();
+      }
     });
   }
 

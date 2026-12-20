@@ -183,6 +183,10 @@ function runShot(name) {
     else window.__shotReady = true;
   }
   requestAnimationFrame(paintShot);
+  // Setting a canvas's width clears it: a resize after the frame was painted repaints it.
+  window.addEventListener('resize', () => {
+    if (window.__shotReady) paint();
+  });
 }
 
 resize();

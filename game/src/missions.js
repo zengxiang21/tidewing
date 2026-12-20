@@ -33,8 +33,10 @@ export function sortieFor(index) {
     brief: briefs[k],
     ringCount,
     dropRadius,
+    ringRadius: Math.max(14, 24 - n),
     wind,
     turn: 0.32 + Math.min(0.3, n * 0.05),
     ringSpacing: 360 + Math.min(160, n * 22),
   };
 }
+
